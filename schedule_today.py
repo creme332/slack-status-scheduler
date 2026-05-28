@@ -22,7 +22,7 @@ CHANNEL_ID = os.environ.get("CHANNEL_ID")
 TIMEZONE = os.environ.get("TIMEZONE")
 
 MESSAGES = [
-    ("10:48", "`IN`"),
+    ("09:00", "`IN`"),
     ("12:30", "`BREAK`"),
     ("13:30", "`BACK FROM BREAK`"),
     ("17:30", "`OUT`"),
