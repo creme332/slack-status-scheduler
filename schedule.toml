@@ -1,0 +1,25 @@
+# Daily Slack status schedule.
+#
+# - timezone: IANA name; all times below are interpreted in this zone.
+# - [[messages]]: one block per status message. `time` is 24h "HH:MM",
+#   `text` is the Slack message (backticks render as inline code).
+#
+# Edit this file to change your hours or messages — no code changes needed.
+
+timezone = "Indian/Mauritius"
+
+[[messages]]
+time = "09:00"
+text = "`IN`"
+
+[[messages]]
+time = "12:30"
+text = "`BREAK`"
+
+[[messages]]
+time = "13:30"
+text = "`BACK FROM BREAK`"
+
+[[messages]]
+time = "17:30"
+text = "`OUT`"

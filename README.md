@@ -11,6 +11,11 @@ A small Python script that schedules four Slack status messages for the current 
 
 Run it once each morning you are working. On days off, do not run it.
 
+The times, messages, and timezone above are the defaults; edit `schedule.toml`
+to change them (see [Configuring the schedule](#configuring-the-schedule)).
+
+TODO: add small variance to times when scheduling.
+
 ---
 
 ## Prerequisites
@@ -48,10 +53,36 @@ uv pip install -r requirements.txt
 
 # configure secrets
 cp .env.example .env
-# then edit .env with your real SLACK_TOKEN, CHANNEL_ID, and TIMEZONE
+# then edit .env with your real SLACK_TOKEN and CHANNEL_ID
 ```
 
 `.env` is git-ignored. Never commit it.
+
+---
+
+## Configuring the schedule
+
+The timezone, times, and messages live in `schedule.toml` — no code changes
+needed to adjust them:
+
+```toml
+timezone = "Indian/Mauritius"
+
+[[messages]]
+time = "09:00"
+text = "`IN`"
+
+[[messages]]
+time = "12:30"
+text = "`BREAK`"
+```
+
+- `timezone` is an IANA name (e.g. `Indian/Mauritius`, `Europe/London`); all
+  times are interpreted in it.
+- Each `[[messages]]` block is one status update. `time` is 24h `"HH:MM"`,
+  `text` is the Slack message (backticks render as inline code).
+- Add, remove, or reorder blocks freely — each is scheduled by its own time,
+  so order in the file doesn't matter.
 
 ---
 
@@ -123,4 +154,4 @@ alias slack-day='cd ~/repos/slack-schedule && .venv/bin/python schedule_today.py
 
 - Token type is a **user token** (`xoxp-…`) so messages appear as sent by you, not a bot.
 - Slack accepts scheduled times up to 120 days in the future.
-- Timestamps are computed in your local timezone (`TIMEZONE` in `.env`) and converted to Unix epoch before sending.
+- Timestamps are computed in the timezone set in `schedule.toml` and converted to Unix epoch before sending.

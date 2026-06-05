@@ -7,8 +7,11 @@ from zoneinfo import ZoneInfo
 from dotenv import load_dotenv
 from slack_sdk import WebClient
 
+from config import load_config
+
 load_dotenv()
-tz = ZoneInfo(os.environ.get("TIMEZONE", "UTC"))
+timezone, _ = load_config()
+tz = ZoneInfo(timezone)
 client = WebClient(token=os.environ["SLACK_TOKEN"])
 
 auth = client.auth_test()

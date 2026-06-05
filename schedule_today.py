@@ -15,18 +15,14 @@ from dotenv import load_dotenv
 from slack_sdk import WebClient
 from slack_sdk.errors import SlackApiError
 
+from config import load_config
+
 load_dotenv()
 
 SLACK_TOKEN = os.environ.get("SLACK_TOKEN")
 CHANNEL_ID = os.environ.get("CHANNEL_ID")
-TIMEZONE = os.environ.get("TIMEZONE")
 
-MESSAGES = [
-    ("09:00", "`IN`"),
-    ("12:30", "`BREAK`"),
-    ("13:30", "`BACK FROM BREAK`"),
-    ("17:30", "`OUT`"),
-]
+TIMEZONE, MESSAGES = load_config()
 
 
 def build_timestamps(tz_name: str) -> list[tuple[int, str, str]]:
@@ -43,7 +39,7 @@ def build_timestamps(tz_name: str) -> list[tuple[int, str, str]]:
 
 def schedule_messages():
     missing = [name for name, val in
-               (("SLACK_TOKEN", SLACK_TOKEN), ("CHANNEL_ID", CHANNEL_ID), ("TIMEZONE", TIMEZONE))
+               (("SLACK_TOKEN", SLACK_TOKEN), ("CHANNEL_ID", CHANNEL_ID))
                if not val]
     if missing:
         print(f"[ERROR] Missing environment variables: {', '.join(missing)}")
