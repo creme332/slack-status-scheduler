@@ -14,8 +14,6 @@ Run it once each morning you are working. On days off, do not run it.
 The times, messages, and timezone above are the defaults; edit `schedule.toml`
 to change them (see [Configuring the schedule](#configuring-the-schedule)).
 
-TODO: add small variance to times when scheduling.
-
 ---
 
 ## Prerequisites
@@ -83,6 +81,19 @@ text = "`BREAK`"
   `text` is the Slack message (backticks render as inline code).
 - Add, remove, or reorder blocks freely — each is scheduled by its own time,
   so order in the file doesn't matter.
+
+### Time jitter (optional)
+
+By default messages are scheduled at exactly the configured times. To make them
+look less robotic, set `jitter_minutes` to shift each time by a random amount in
+`[-jitter_minutes, +jitter_minutes]`:
+
+```toml
+jitter_minutes = 5   # 0 (default) = off; e.g. 09:00 lands anywhere 08:55–09:05
+```
+
+The jitter is re-rolled each run, and the script's output shows the actual
+(jittered) times it scheduled.
 
 ---
 

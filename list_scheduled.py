@@ -10,8 +10,7 @@ from slack_sdk import WebClient
 from config import load_config
 
 load_dotenv()
-timezone, _ = load_config()
-tz = ZoneInfo(timezone)
+tz = ZoneInfo(load_config().timezone)
 client = WebClient(token=os.environ["SLACK_TOKEN"])
 
 auth = client.auth_test()

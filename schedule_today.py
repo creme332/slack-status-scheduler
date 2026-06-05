@@ -8,6 +8,7 @@ Slack status messages for today.
 
 import datetime
 import os
+import random
 import sys
 from zoneinfo import ZoneInfo
 
@@ -22,18 +23,23 @@ load_dotenv()
 SLACK_TOKEN = os.environ.get("SLACK_TOKEN")
 CHANNEL_ID = os.environ.get("CHANNEL_ID")
 
-TIMEZONE, MESSAGES = load_config()
+CONFIG = load_config()
 
 
-def build_timestamps(tz_name: str) -> list[tuple[int, str, str]]:
+def build_timestamps(tz_name: str, messages: list[tuple[str, str]],
+                     jitter_minutes: int = 0) -> list[tuple[int, str, str]]:
     tz = ZoneInfo(tz_name)
     today = datetime.date.today()
     result = []
-    for time_str, text in MESSAGES:
+    for time_str, text in messages:
         hour, minute = map(int, time_str.split(":"))
         dt = datetime.datetime(today.year, today.month, today.day,
                                hour, minute, tzinfo=tz)
-        result.append((int(dt.timestamp()), text, time_str))
+        if jitter_minutes:
+            offset = random.randint(-jitter_minutes * 60, jitter_minutes * 60)
+            dt += datetime.timedelta(seconds=offset)
+        # Label reflects the actual (jittered) time so the output is truthful.
+        result.append((int(dt.timestamp()), text, dt.strftime("%H:%M")))
     return result
 
 
@@ -46,12 +52,13 @@ def schedule_messages():
         print("Copy .env.example to .env and fill in the values.")
         sys.exit(1)
 
-    now = datetime.datetime.now(ZoneInfo(TIMEZONE))
+    now = datetime.datetime.now(ZoneInfo(CONFIG.timezone))
     client = WebClient(token=SLACK_TOKEN)
     scheduled = []
     skipped = []
 
-    for ts, text, label in build_timestamps(TIMEZONE):
+    for ts, text, label in build_timestamps(CONFIG.timezone, CONFIG.messages,
+                                            CONFIG.jitter_minutes):
         if ts <= now.timestamp():
             skipped.append(label)
             continue

@@ -1,8 +1,9 @@
 """Shared config loader.
 
-Reads schedule.toml for the timezone and the list of (time, text) messages,
-so the schedule can be changed without editing any code.
+Reads schedule.toml for the timezone, the list of (time, text) messages, and
+optional time jitter, so the schedule can be changed without editing any code.
 """
+from dataclasses import dataclass
 from pathlib import Path
 
 try:
@@ -13,8 +14,15 @@ except ModuleNotFoundError:  # Python 3.10 and earlier
 CONFIG_PATH = Path(__file__).with_name("schedule.toml")
 
 
-def load_config(path: Path = CONFIG_PATH) -> tuple[str, list[tuple[str, str]]]:
-    """Return (timezone, messages) where messages is a list of (time, text).
+@dataclass(frozen=True)
+class Config:
+    timezone: str
+    messages: list[tuple[str, str]]
+    jitter_minutes: int = 0
+
+
+def load_config(path: Path = CONFIG_PATH) -> Config:
+    """Load and validate schedule.toml.
 
     Exits with a clear error if the file is missing or malformed.
     """
@@ -44,4 +52,12 @@ def load_config(path: Path = CONFIG_PATH) -> tuple[str, list[tuple[str, str]]]:
                 f"[ERROR] messages[{i}] must have 'time' and 'text' keys in {path}"
             )
 
-    return timezone, messages
+    jitter_minutes = data.get("jitter_minutes", 0)
+    # bool is a subclass of int, so reject it explicitly.
+    if isinstance(jitter_minutes, bool) or not isinstance(jitter_minutes, int) \
+            or jitter_minutes < 0:
+        raise SystemExit(
+            f"[ERROR] 'jitter_minutes' must be a non-negative integer in {path}"
+        )
+
+    return Config(timezone=timezone, messages=messages, jitter_minutes=jitter_minutes)

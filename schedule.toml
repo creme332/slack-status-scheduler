@@ -8,6 +8,11 @@
 
 timezone = "Indian/Mauritius"
 
+# Random variance applied to each scheduled time, in minutes, so posts don't
+# land at the exact same clock time every day. Each message is shifted by a
+# random amount in [-jitter_minutes, +jitter_minutes]. 0 disables it (default).
+jitter_minutes = 0
+
 [[messages]]
 time = "09:00"
 text = "`IN`"
